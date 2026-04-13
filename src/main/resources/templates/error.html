@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body style="display:flex;flex-direction:column;min-height:100vh;align-items:center;justify-content:center;background:var(--bg)">
+<div style="text-align:center;max-width:520px;padding:3rem 2rem">
+  <div style="font-size:5rem;margin-bottom:1.25rem">⚠️</div>
+  <h1 style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--text);margin-bottom:0.75rem"
+      th:text="${errorType ?: 'Something went wrong'}">Error</h1>
+  <p style="color:var(--text-muted);font-size:0.95rem;line-height:1.7;margin-bottom:2rem"
+     th:text="${errorMessage ?: 'An unexpected error occurred. Please try again or contact support.'}">Error message</p>
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+    <a href="/" class="btn btn-accent btn-lg"><i class="bi bi-house"></i> Go Home</a>
+    <button onclick="history.back()" class="btn btn-outline btn-lg"><i class="bi bi-arrow-left"></i> Go Back</button>
+  </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

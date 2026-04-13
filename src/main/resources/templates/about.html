@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('About Us')}"></head>
+<body style="display:flex;flex-direction:column;min-height:100vh">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<!-- Hero -->
+<div style="background:var(--primary);padding:5rem 0 4rem;position:relative;overflow:hidden">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(255,107,53,0.12) 0%,transparent 60%)"></div>
+  <div class="container" style="position:relative;z-index:1;text-align:center">
+    <div class="section-tag" style="margin:0 auto 1.25rem">About DriveEase</div>
+    <h1 style="font-family:var(--font-head);font-size:clamp(2rem,5vw,3.5rem);font-weight:800;color:white;margin-bottom:1rem">Pakistan's Premier<br>Vehicle Rental Platform</h1>
+    <p style="color:rgba(255,255,255,0.55);font-size:1rem;max-width:560px;margin:0 auto;line-height:1.7">Built as a Virtual University Final Year Project demonstrating a full-stack Spring Boot application with enterprise-grade architecture.</p>
+  </div>
+</div>
+
+<!-- Mission -->
+<section class="section">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center">
+      <div>
+        <div class="section-tag">Our Mission</div>
+        <h2 class="display-md" style="margin:0.75rem 0 1rem">Drive Smarter,<br>Not Harder</h2>
+        <p style="color:var(--text-muted);line-height:1.8;margin-bottom:1rem">DriveEase was built to solve a real problem: vehicle rentals in Pakistan are fragmented, opaque, and difficult to manage. Our platform brings everything online — from browsing and booking to payment and cancellation.</p>
+        <p style="color:var(--text-muted);line-height:1.8">Whether you're a customer needing a car for a wedding, a family renting a bus for a trip, or a business requiring a fleet of trucks — DriveEase handles it all transparently.</p>
+        <div style="display:flex;gap:2rem;margin-top:2rem">
+          <div><div style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--accent)">7+</div><div style="font-size:0.85rem;color:var(--text-muted)">Vehicle Categories</div></div>
+          <div><div style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--accent)">24/7</div><div style="font-size:0.85rem;color:var(--text-muted)">Online Availability</div></div>
+          <div><div style="font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--accent)">100%</div><div style="font-size:0.85rem;color:var(--text-muted)">Transparent Pricing</div></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="card" style="padding:1.5rem;text-align:center"><div style="font-size:2.5rem;margin-bottom:0.75rem">🚗</div><div style="font-weight:700;font-size:0.95rem">Cars & SUVs</div></div>
+        <div class="card" style="padding:1.5rem;text-align:center"><div style="font-size:2.5rem;margin-bottom:0.75rem">🚌</div><div style="font-weight:700;font-size:0.95rem">Buses</div></div>
+        <div class="card" style="padding:1.5rem;text-align:center"><div style="font-size:2.5rem;margin-bottom:0.75rem">🚚</div><div style="font-weight:700;font-size:0.95rem">Trucks</div></div>
+        <div class="card" style="padding:1.5rem;text-align:center"><div style="font-size:2.5rem;margin-bottom:0.75rem">🚲</div><div style="font-weight:700;font-size:0.95rem">Bicycles</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tech Stack -->
+<section class="section-sm" style="background:var(--bg-soft)">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:2.5rem">
+      <div class="section-tag">Technology</div>
+      <h2 class="display-md" style="margin-top:0.75rem">Built With Modern Stack</h2>
+      <p style="color:var(--text-muted);margin-top:0.5rem">VU CS Final Year Project — Web Programming</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem">
+      <div class="card" style="padding:1.5rem;text-align:center">
+        <div style="font-size:2rem;margin-bottom:0.75rem">☕</div>
+        <div style="font-family:var(--font-head);font-weight:700;margin-bottom:4px">Spring Boot 3</div>
+        <div style="font-size:0.82rem;color:var(--text-muted)">Backend Framework</div>
+      </div>
+      <div class="card" style="padding:1.5rem;text-align:center">
+        <div style="font-size:2rem;margin-bottom:0.75rem">🗄️</div>
+        <div style="font-family:var(--font-head);font-weight:700;margin-bottom:4px">MySQL + JPA</div>
+        <div style="font-size:0.82rem;color:var(--text-muted)">Database &amp; ORM</div>
+      </div>
+      <div class="card" style="padding:1.5rem;text-align:center">
+        <div style="font-size:2rem;margin-bottom:0.75rem">🔒</div>
+        <div style="font-family:var(--font-head);font-weight:700;margin-bottom:4px">Spring Security</div>
+        <div style="font-size:0.82rem;color:var(--text-muted)">Auth &amp; Authorization</div>
+      </div>
+      <div class="card" style="padding:1.5rem;text-align:center">
+        <div style="font-size:2rem;margin-bottom:0.75rem">🌿</div>
+        <div style="font-family:var(--font-head);font-weight:700;margin-bottom:4px">Thymeleaf</div>
+        <div style="font-size:0.82rem;color:var(--text-muted)">Template Engine</div>
+      </div>
+      <div class="card" style="padding:1.5rem;text-align:center">
+        <div style="font-size:2rem;margin-bottom:0.75rem">🎨</div>
+        <div style="font-family:var(--font-head);font-weight:700;margin-bottom:4px">HTML/CSS/JS</div>
+        <div style="font-size:0.82rem;color:var(--text-muted)">Custom Frontend</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Supervisor -->
+<section class="section">
+  <div class="container" style="max-width:700px;text-align:center">
+    <div class="section-tag" style="margin:0 auto 1.25rem">Project Supervisor</div>
+    <div class="card" style="padding:2.5rem">
+      <div style="width:72px;height:72px;border-radius:50%;background:var(--accent-glow);border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:800;color:var(--accent);margin:0 auto 1.25rem">UN</div>
+      <h3 style="font-family:var(--font-head);font-size:1.3rem;font-weight:700;margin-bottom:4px">Umra Naeem</h3>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:1.25rem">Lecturer, Virtual University of Pakistan</p>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:0.85rem;align-items:center">
+        <div><i class="bi bi-envelope" style="color:var(--accent)"></i> <a href="mailto:umra.naeem@vu.edu.pk" style="color:var(--accent)">umra.naeem@vu.edu.pk</a></div>
+        <div><i class="bi bi-skype" style="color:var(--blue)"></i> <span style="color:var(--text-muted)">umra.naeem</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

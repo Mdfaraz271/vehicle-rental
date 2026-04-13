@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Vehicles')}"></head>
+<body style="display:flex;flex-direction:column;min-height:100vh">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<div style="background:var(--primary);padding:4rem 0 3rem;margin-bottom:-1px">
+  <div class="container"><h1 style="font-family:var(--font-head);font-size:2.5rem;font-weight:800;color:white;margin-bottom:8px">Our Fleet</h1><p style="color:rgba(255,255,255,0.55)">Browse all available vehicles</p></div>
+</div>
+<section class="section-sm" style="background:var(--bg);flex:1">
+  <div class="container">
+    <div class="category-pills" style="margin-bottom:1.5rem">
+      <a th:href="@{/vehicles}" class="cat-pill" th:classappend="${selectedCategory == null ? 'active' : ''}"><i class="bi bi-grid"></i> All</a>
+      <a th:each="c : ${categories}" th:href="@{/vehicles(category=${c})}" class="cat-pill" th:classappend="${selectedCategory == c ? 'active' : ''}">
+        <span th:switch="${c.name()}"><span th:case="'CAR'">🚗</span><span th:case="'BUS'">🚌</span><span th:case="'TRUCK'">🚚</span><span th:case="'BICYCLE'">🚲</span><span th:case="'MOTORCYCLE'">🏍️</span><span th:case="'VAN'">🚐</span><span th:case="*">🚗</span></span>
+        <span th:text="${c.displayName}">Car</span>
+      </a>
+    </div>
+    <div class="vehicles-grid">
+      <div th:each="v : ${vehicles}" class="vehicle-card">
+        <div class="vehicle-card-img">
+          <img th:if="${v.primaryImage}" th:src="@{${v.primaryImage}}" th:alt="${v.name}"/>
+          <div th:unless="${v.primaryImage}" class="no-img"><span th:switch="${v.category.name()}"><span th:case="'CAR'">🚗</span><span th:case="'BUS'">🚌</span><span th:case="'TRUCK'">🚚</span><span th:case="'BICYCLE'">🚲</span><span th:case="'MOTORCYCLE'">🏍️</span><span th:case="'VAN'">🚐</span><span th:case="*">🚗</span></span></div>
+          <div class="vehicle-badge available"><i class="bi bi-circle-fill" style="font-size:0.5rem"></i> Available</div>
+        </div>
+        <div class="vehicle-card-body">
+          <div class="vehicle-category" th:text="${v.category.displayName}">Car</div>
+          <div class="vehicle-name" th:text="${v.name}">Name</div>
+          <div class="vehicle-sub" th:text="${v.make + ' ' + v.model + ' ' + v.year}">Info</div>
+          <div class="vehicle-specs">
+            <span class="spec-item" th:if="${v.fuelType}"><i class="bi bi-fuel-pump"></i> <span th:text="${v.fuelType}"></span></span>
+            <span class="spec-item" th:if="${v.transmission}"><i class="bi bi-gear"></i> <span th:text="${v.transmission}"></span></span>
+            <span class="spec-item" th:if="${v.seatCapacity}"><i class="bi bi-people"></i> <span th:text="${v.seatCapacity}"></span></span>
+          </div>
+        </div>
+        <div class="vehicle-card-footer">
+          <div class="vehicle-price"><span class="amount">PKR <span th:text="${#numbers.formatDecimal(v.dailyRate,1,'COMMA',0,'POINT')}">5,000</span></span><span class="per">/day</span></div>
+          <a th:href="@{/vehicles/{id}(id=${v.id})}" class="btn btn-accent btn-sm">View Details</a>
+        </div>
+      </div>
+    </div>
+    <div th:if="${vehicles.isEmpty()}" class="empty-state"><i class="bi bi-car-front"></i><h3>No vehicles in this category</h3><p><a th:href="@{/vehicles}" style="color:var(--accent)">View all vehicles</a></p></div>
+  </div>
+</section>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

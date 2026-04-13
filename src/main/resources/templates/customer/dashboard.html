@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('My Dashboard')}"></head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon"><i class="bi bi-car-front-fill"></i></div>Drive<span style="color:var(--accent)">Ease</span></div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-section">My Account</div>
+      <a th:href="@{/customer/dashboard}" class="sidebar-link active"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a th:href="@{/customer/vehicles}" class="sidebar-link"><i class="bi bi-car-front"></i> Browse Vehicles</a>
+      <a th:href="@{/customer/bookings}" class="sidebar-link"><i class="bi bi-calendar-check"></i> My Bookings</a>
+      <a th:href="@{/customer/profile}" class="sidebar-link"><i class="bi bi-person"></i> My Profile</a>
+      <div class="sidebar-section">Quick Links</div>
+      <a th:href="@{/}" class="sidebar-link"><i class="bi bi-house"></i> Public Site</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" th:text="${user.firstName.substring(0,1)}">U</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" th:text="${user.fullName}">User</div>
+          <div class="sidebar-user-role" th:text="${user.membershipType + ' Member'}">Basic</div>
+        </div>
+        <a th:href="@{/auth/logout}" style="color:rgba(255,255,255,0.4);margin-left:auto"><i class="bi bi-box-arrow-right"></i></a>
+      </div>
+    </div>
+  </aside>
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <div>
+        <div class="dashboard-title">Hello, <span th:text="${user.firstName}">User</span> 👋</div>
+        <div class="dashboard-subtitle">Here's your rental activity</div>
+      </div>
+      <a th:href="@{/customer/vehicles}" class="btn btn-accent"><i class="bi bi-plus-lg"></i> Book a Vehicle</a>
+    </div>
+    <div class="dashboard-content">
+      <div th:if="${success}" class="alert alert-success" data-auto-dismiss><i class="bi bi-check-circle"></i> <span th:text="${success}"></span></div>
+      <div th:if="${error}" class="alert alert-danger" data-auto-dismiss><i class="bi bi-exclamation-circle"></i> <span th:text="${error}"></span></div>
+
+      <!-- Account status warning -->
+      <div th:unless="${user.verified}" class="alert alert-warning">
+        <i class="bi bi-clock-history"></i>
+        <div><strong>Account Pending Verification</strong><br><span style="font-size:0.88rem">Your account is under review. You'll be able to book vehicles once an admin verifies your details.</span></div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="bi bi-calendar-check"></i></div>
+          <div class="stat-info"><div class="stat-label">Total Bookings</div><div class="stat-value" th:text="${totalBookings}">0</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="bi bi-check-circle"></i></div>
+          <div class="stat-info"><div class="stat-label">Active</div><div class="stat-value" th:text="${activeBookings}">0</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="bi bi-award"></i></div>
+          <div class="stat-info"><div class="stat-label">Membership</div><div class="stat-value" style="font-size:1.2rem" th:text="${user.membershipType}">Basic</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span style="font-family:var(--font-head);font-weight:700">My Recent Bookings</span>
+          <a th:href="@{/customer/bookings}" class="btn btn-ghost btn-sm">View All <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div th:if="${bookings.isEmpty()}" class="empty-state">
+          <i class="bi bi-calendar-plus"></i>
+          <h3>No bookings yet</h3>
+          <p>Start by browsing our fleet and booking your first vehicle.</p>
+          <a th:href="@{/customer/vehicles}" class="btn btn-accent" style="margin-top:1rem"><i class="bi bi-car-front"></i> Browse Vehicles</a>
+        </div>
+        <div th:each="b : ${bookings}" style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:44px;height:44px;border-radius:var(--radius);background:var(--bg-soft);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">🚗</div>
+            <div>
+              <div style="font-weight:600;font-size:0.9rem" th:text="${b.vehicle.name}">Vehicle</div>
+              <div style="font-size:0.8rem;color:var(--text-muted)" th:text="${b.pickupDate + ' → ' + b.returnDate}">Dates</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="text-align:right">
+              <div style="font-weight:700;color:var(--accent)">PKR <span th:text="${#numbers.formatDecimal(b.totalAmount,1,'COMMA',0,'POINT')}">0</span></div>
+              <div style="font-size:0.78rem;color:var(--text-muted)" th:text="${b.bookingRef}">Ref</div>
+            </div>
+            <span class="badge"
+              th:classappend="${b.status.name() == 'CONFIRMED' ? 'badge-success' : b.status.name() == 'PENDING' ? 'badge-warning' : b.status.name() == 'CANCELLED' || b.status.name() == 'REJECTED' ? 'badge-danger' : 'badge-info'}"
+              th:text="${b.status}">Status</span>
+            <a th:href="@{/customer/bookings/{id}(id=${b.id})}" class="btn btn-outline btn-sm"><i class="bi bi-eye"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

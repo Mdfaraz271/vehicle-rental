@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Book Vehicle')}"></head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon"><i class="bi bi-car-front-fill"></i></div>Drive<span style="color:var(--accent)">Ease</span></div>
+    <nav class="sidebar-nav">
+      <a th:href="@{/customer/dashboard}" class="sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a th:href="@{/customer/vehicles}" class="sidebar-link"><i class="bi bi-car-front"></i> Browse Vehicles</a>
+      <a th:href="@{/customer/bookings}" class="sidebar-link"><i class="bi bi-calendar-check"></i> My Bookings</a>
+      <a th:href="@{/customer/profile}" class="sidebar-link"><i class="bi bi-person"></i> My Profile</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar" th:text="${user.firstName.substring(0,1)}">U</div>
+        <div class="sidebar-user-info"><div class="sidebar-user-name" th:text="${user.fullName}">User</div><div class="sidebar-user-role">Customer</div></div>
+        <a th:href="@{/auth/logout}" style="color:rgba(255,255,255,0.4);margin-left:auto"><i class="bi bi-box-arrow-right"></i></a>
+      </div>
+    </div>
+  </aside>
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <div><div class="dashboard-title">Book Vehicle</div><div class="dashboard-subtitle" th:text="${vehicle.name}">Vehicle</div></div>
+      <a th:href="@{/customer/vehicles}" class="btn btn-outline"><i class="bi bi-arrow-left"></i> Back</a>
+    </div>
+    <div class="dashboard-content">
+      <div th:if="${error}" class="alert alert-danger"><i class="bi bi-exclamation-circle"></i> <span th:text="${error}"></span></div>
+
+      <!-- Hidden data for JS calculator -->
+      <input type="hidden" id="dailyRateData" th:value="${vehicle.dailyRate}"/>
+      <input type="hidden" id="memberDiscData" th:value="${user.membershipType.name() == 'SILVER' ? 0.05 : user.membershipType.name() == 'GOLD' ? 0.10 : user.membershipType.name() == 'PLATINUM' ? 0.15 : 0}"/>
+
+      <div style="display:grid;grid-template-columns:1fr 380px;gap:1.5rem;align-items:start">
+        <!-- Booking Form -->
+        <div class="card">
+          <div class="card-header"><span style="font-family:var(--font-head);font-weight:700">Booking Details</span></div>
+          <div class="card-body">
+            <form th:action="@{/customer/booking/new/{id}(id=${vehicle.id})}" method="post" class="needs-validation">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label required">Pickup Date</label>
+                  <input type="date" name="pickupDate" id="pickupDate" class="form-control" th:value="${pickupDate}" required/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label required">Return Date</label>
+                  <input type="date" name="returnDate" id="returnDate" class="form-control" th:value="${returnDate}" required/>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Pickup Location</label>
+                  <input type="text" name="pickupLocation" class="form-control" placeholder="e.g. Lahore Office"/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Drop Location</label>
+                  <input type="text" name="dropLocation" class="form-control" placeholder="e.g. Karachi Airport"/>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label required">Payment Method</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <label th:each="pm : ${paymentMethods}"
+                    style="display:flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid var(--border-med);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;font-size:0.88rem"
+                    onclick="this.parentElement.querySelectorAll('label').forEach(l=>l.style.borderColor='var(--border-med)');this.style.borderColor='var(--accent)'">
+                    <input type="radio" name="paymentMethod" th:value="${pm}" required style="accent-color:var(--accent)"/>
+                    <span th:switch="${pm.name()}">
+                      <span th:case="'CASH'">💵</span><span th:case="'ONLINE'">💳</span>
+                      <span th:case="'CARD'">🏦</span><span th:case="*">💰</span>
+                    </span>
+                    <span th:text="${pm}">Method</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Special Requests / Notes</label>
+                <textarea name="customerNotes" class="form-control" rows="3" placeholder="Any special requirements or notes..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-accent btn-lg" style="width:100%">
+                <i class="bi bi-calendar-check"></i> Confirm Reservation
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Summary Panel -->
+        <div style="display:flex;flex-direction:column;gap:1rem">
+          <!-- Vehicle Info -->
+          <div class="card">
+            <div class="vehicle-card-img" style="height:180px">
+              <img th:if="${vehicle.primaryImage}" th:src="@{${vehicle.primaryImage}}" th:alt="${vehicle.name}" style="height:180px;object-fit:cover;width:100%"/>
+              <div th:unless="${vehicle.primaryImage}" class="no-img" style="height:180px;font-size:3rem">🚗</div>
+            </div>
+            <div class="card-body">
+              <div class="vehicle-category" th:text="${vehicle.category.displayName}">Car</div>
+              <div class="vehicle-name" th:text="${vehicle.name}">Name</div>
+              <div class="vehicle-sub" th:text="${vehicle.make + ' ' + vehicle.model + ' ' + vehicle.year}">Info</div>
+              <div class="vehicle-specs" style="margin-top:8px">
+                <span class="spec-item" th:if="${vehicle.fuelType}"><i class="bi bi-fuel-pump"></i> <span th:text="${vehicle.fuelType}"></span></span>
+                <span class="spec-item" th:if="${vehicle.transmission}"><i class="bi bi-gear"></i> <span th:text="${vehicle.transmission}"></span></span>
+                <span class="spec-item" th:if="${vehicle.seatCapacity}"><i class="bi bi-people"></i> <span th:text="${vehicle.seatCapacity + ' seats'}"></span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Price Summary -->
+          <div class="card">
+            <div class="card-header"><span style="font-family:var(--font-head);font-weight:700">Price Summary</span></div>
+            <div class="card-body">
+              <div class="pricing-box">
+                <div class="pricing-row">
+                  <span class="label">Duration</span>
+                  <span class="value" id="totalDaysDisplay">—</span>
+                </div>
+                <div class="pricing-row">
+                  <span class="label">Daily Rate</span>
+                  <span class="value">PKR <span th:text="${#numbers.formatDecimal(vehicle.dailyRate,1,'COMMA',0,'POINT')}">0</span></span>
+                </div>
+                <div class="pricing-row">
+                  <span class="label">Base Amount</span>
+                  <span class="value" id="baseAmountDisplay">—</span>
+                </div>
+                <div class="pricing-row" th:if="${user.membershipType.name() != 'BASIC'}">
+                  <span class="label" style="color:var(--green)">Membership Discount</span>
+                  <span class="value" style="color:var(--green)" id="discountDisplay">—</span>
+                </div>
+                <div class="pricing-row">
+                  <span class="label">GST (17%)</span>
+                  <span class="value" id="taxDisplay">—</span>
+                </div>
+                <div class="pricing-row total">
+                  <span class="label">Total</span>
+                  <span class="value" id="totalAmountDisplay">Select dates</span>
+                </div>
+              </div>
+              <div th:if="${user.membershipType.name() != 'BASIC'}" style="margin-top:10px;padding:8px 12px;background:rgba(16,185,129,0.08);border-radius:var(--radius-sm);font-size:0.82rem;color:var(--green)">
+                <i class="bi bi-award"></i>
+                <span th:text="${user.membershipType + ' member discount applied!'}">Discount</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

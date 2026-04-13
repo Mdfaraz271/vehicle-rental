@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body style="display:flex;flex-direction:column;min-height:100vh">
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-grid"></div>
+  <div class="container hero-content">
+    <div style="max-width:640px">
+      <div class="hero-tag"><i class="bi bi-lightning-charge-fill"></i> Pakistan's #1 Vehicle Rental</div>
+      <h1 class="hero-title">Drive Any Vehicle,<br><span class="accent">Anytime.</span></h1>
+      <p class="hero-desc">From bicycles to luxury cars, buses to trucks — book your perfect ride online in minutes. No hassle. Full transparency.</p>
+      <div class="hero-actions">
+        <a th:href="@{/vehicles}" class="btn btn-accent btn-xl"><i class="bi bi-search"></i> Browse Vehicles</a>
+        <a th:href="@{/auth/register}" class="btn btn-xl" style="background:rgba(255,255,255,0.1);color:white;border-color:rgba(255,255,255,0.2)">
+          <i class="bi bi-person-plus"></i> Register Free
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div><div class="hero-stat-num" th:text="${totalVehicles} + '+'">50+</div><div class="hero-stat-label">Vehicles Available</div></div>
+        <div><div class="hero-stat-num">24/7</div><div class="hero-stat-label">Customer Support</div></div>
+        <div><div class="hero-stat-num">7</div><div class="hero-stat-label">Vehicle Categories</div></div>
+        <div><div class="hero-stat-num">100%</div><div class="hero-stat-label">Online Booking</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Search Bar -->
+<section style="padding:2.5rem 0;background:var(--bg-card);border-bottom:1px solid var(--border)">
+  <div class="container">
+    <form th:action="@{/customer/vehicles}" method="get">
+      <div class="search-bar">
+        <div class="search-field">
+          <label>Category</label>
+          <select name="category" class="form-select" style="border:none;outline:none;background:transparent;font-family:var(--font-body);font-size:0.95rem">
+            <option value="">All Vehicles</option>
+            <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}"></option>
+          </select>
+        </div>
+        <div class="search-divider"></div>
+        <div class="search-field">
+          <label>Pickup Date</label>
+          <input type="date" name="pickupDate" id="heroPickup"/>
+        </div>
+        <div class="search-divider"></div>
+        <div class="search-field">
+          <label>Return Date</label>
+          <input type="date" name="returnDate" id="heroReturn"/>
+        </div>
+        <button type="submit" class="btn btn-accent btn-lg" style="flex-shrink:0">
+          <i class="bi bi-search"></i> Search
+        </button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- Categories -->
+<section class="section-sm" style="background:var(--bg)">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:2.5rem">
+      <div class="section-tag">Fleet</div>
+      <h2 class="display-md" style="margin-top:0.75rem">Browse by Category</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem">
+      <a th:href="@{/vehicles(category='CAR')}" class="card" style="text-align:center;padding:1.5rem 1rem;text-decoration:none;transition:all 0.2s">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem">🚗</div>
+        <div style="font-family:var(--font-head);font-weight:700;font-size:0.95rem">Cars</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">Sedans & Hatchbacks</div>
+      </a>
+      <a th:href="@{/vehicles(category='SUV')}" class="card" style="text-align:center;padding:1.5rem 1rem;text-decoration:none;transition:all 0.2s">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem">🚙</div>
+        <div style="font-family:var(--font-head);font-weight:700;font-size:0.95rem">SUVs</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">Spacious &amp; Powerful</div>
+      </a>
+      <a th:href="@{/vehicles(category='BUS')}" class="card" style="text-align:center;padding:1.5rem 1rem;text-decoration:none;transition:all 0.2s">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem">🚌</div>
+        <div style="font-family:var(--font-head);font-weight:700;font-size:0.95rem">Buses</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">Group Travel</div>
+      </a>
+      <a th:href="@{/vehicles(category='TRUCK')}" class="card" style="text-align:center;padding:1.5rem 1rem;text-decoration:none;transition:all 0.2s">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem">🚚</div>
+        <div style="font-family:var(--font-head);font-weight:700;font-size:0.95rem">Trucks</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">Cargo & Logistics</div>
+      </a>
+      <a th:href="@{/vehicles(category='VAN')}" class="card" style="text-align:center;padding:1.5rem 1rem;text-decoration:none;transition:all 0.2s">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem">🚐</div>
+        <div style="font-family:var(--font-head);font-weight:700;font-size:0.95rem">Vans</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">Family & Events</div>
+      </a>
+      <a th:href="@{/vehicles(category='MOTORCYCLE')}" class="card" style="text-align:center;padding:1.5rem 1rem;text-decoration:none;transition:all 0.2s">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem">🏍️</div>
+        <div style="font-family:var(--font-head);font-weight:700;font-size:0.95rem">Bikes</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">City Commute</div>
+      </a>
+      <a th:href="@{/vehicles(category='BICYCLE')}" class="card" style="text-align:center;padding:1.5rem 1rem;text-decoration:none;transition:all 0.2s">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem">🚲</div>
+        <div style="font-family:var(--font-head);font-weight:700;font-size:0.95rem">Bicycles</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">Eco-Friendly</div>
+      </a>
+      <a th:href="@{/vehicles(category='WAGON')}" class="card" style="text-align:center;padding:1.5rem 1rem;text-decoration:none;transition:all 0.2s">
+        <div style="font-size:2.5rem;margin-bottom:0.75rem">🚗</div>
+        <div style="font-family:var(--font-head);font-weight:700;font-size:0.95rem">Wagons</div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">Station Wagons</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Vehicles -->
+<section class="section" style="background:var(--bg-soft)">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2.5rem;flex-wrap:wrap;gap:1rem">
+      <div>
+        <div class="section-tag">Fleet</div>
+        <h2 class="display-md" style="margin-top:0.75rem">Featured Vehicles</h2>
+      </div>
+      <a th:href="@{/vehicles}" class="btn btn-outline">View All <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="vehicles-grid">
+      <div th:each="v : ${featuredVehicles}" class="vehicle-card">
+        <div class="vehicle-card-img">
+          <img th:if="${v.primaryImage}" th:src="@{${v.primaryImage}}" th:alt="${v.name}"/>
+          <div th:unless="${v.primaryImage}" class="no-img">
+            <span th:switch="${v.category.name()}">
+              <span th:case="'CAR'">🚗</span><span th:case="'BUS'">🚌</span>
+              <span th:case="'TRUCK'">🚚</span><span th:case="'BICYCLE'">🚲</span>
+              <span th:case="'MOTORCYCLE'">🏍️</span><span th:case="'VAN'">🚐</span>
+              <span th:case="*">🚗</span>
+            </span>
+          </div>
+          <div class="vehicle-badge available"><i class="bi bi-circle-fill" style="font-size:0.5rem"></i> Available</div>
+        </div>
+        <div class="vehicle-card-body">
+          <div class="vehicle-category" th:text="${v.category.displayName}">Car</div>
+          <div class="vehicle-name" th:text="${v.name}">Vehicle Name</div>
+          <div class="vehicle-sub" th:text="${v.make + ' ' + v.model + ' ' + v.year}">Make Model Year</div>
+          <div class="vehicle-specs">
+            <span class="spec-item" th:if="${v.fuelType}"><i class="bi bi-fuel-pump"></i> <span th:text="${v.fuelType}">Petrol</span></span>
+            <span class="spec-item" th:if="${v.transmission}"><i class="bi bi-gear"></i> <span th:text="${v.transmission}">Manual</span></span>
+            <span class="spec-item" th:if="${v.seatCapacity}"><i class="bi bi-people"></i> <span th:text="${v.seatCapacity + ' seats'}">5 seats</span></span>
+          </div>
+        </div>
+        <div class="vehicle-card-footer">
+          <div class="vehicle-price">
+            <span class="amount">PKR <span th:text="${#numbers.formatDecimal(v.dailyRate,1,'COMMA',0,'POINT')}">5,000</span></span>
+            <span class="per">/day</span>
+          </div>
+          <a th:href="@{/vehicles/{id}(id=${v.id})}" class="btn btn-accent btn-sm">Book Now</a>
+        </div>
+      </div>
+    </div>
+    <div th:if="${#lists.isEmpty(featuredVehicles)}" class="empty-state">
+      <i class="bi bi-car-front"></i>
+      <h3>No vehicles available yet</h3>
+      <p>Check back soon!</p>
+    </div>
+  </div>
+</section>
+
+<!-- Why Us -->
+<section class="section">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:3rem">
+      <div class="section-tag">Why DriveEase</div>
+      <h2 class="display-md" style="margin-top:0.75rem">Everything You Need</h2>
+    </div>
+    <div class="grid-4">
+      <div style="text-align:center;padding:2rem 1rem">
+        <div style="width:60px;height:60px;background:var(--accent-glow);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem;color:var(--accent)"><i class="bi bi-shield-check"></i></div>
+        <h3 style="font-size:1rem;margin-bottom:8px">Verified Fleet</h3>
+        <p style="font-size:0.85rem;color:var(--text-muted)">Every vehicle is inspected and verified for your safety.</p>
+      </div>
+      <div style="text-align:center;padding:2rem 1rem">
+        <div style="width:60px;height:60px;background:rgba(59,130,246,0.1);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem;color:var(--blue)"><i class="bi bi-calendar-check"></i></div>
+        <h3 style="font-size:1rem;margin-bottom:8px">Easy Booking</h3>
+        <p style="font-size:0.85rem;color:var(--text-muted)">Book in minutes with our streamlined online form.</p>
+      </div>
+      <div style="text-align:center;padding:2rem 1rem">
+        <div style="width:60px;height:60px;background:rgba(16,185,129,0.1);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem;color:var(--green)"><i class="bi bi-credit-card"></i></div>
+        <h3 style="font-size:1rem;margin-bottom:8px">Flexible Payment</h3>
+        <p style="font-size:0.85rem;color:var(--text-muted)">Pay online or cash. Multiple secure options available.</p>
+      </div>
+      <div style="text-align:center;padding:2rem 1rem">
+        <div style="width:60px;height:60px;background:rgba(139,92,246,0.1);border-radius:var(--radius-lg);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem;color:var(--purple)"><i class="bi bi-headset"></i></div>
+        <h3 style="font-size:1rem;margin-bottom:8px">24/7 Support</h3>
+        <p style="font-size:0.85rem;color:var(--text-muted)">Our team is always here to help, day or night.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section style="background:var(--primary);padding:5rem 0">
+  <div class="container" style="text-align:center">
+    <h2 style="font-family:var(--font-head);font-size:clamp(1.8rem,4vw,3rem);font-weight:800;color:white;margin-bottom:1rem">Ready to Hit the Road?</h2>
+    <p style="color:rgba(255,255,255,0.6);font-size:1rem;margin-bottom:2rem;max-width:500px;margin-inline:auto">Join thousands of satisfied customers. Register today and get access to our entire fleet.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a th:href="@{/auth/register}" class="btn btn-accent btn-xl"><i class="bi bi-person-plus"></i> Create Free Account</a>
+      <a th:href="@{/vehicles}" class="btn btn-xl" style="background:rgba(255,255,255,0.1);color:white;border-color:rgba(255,255,255,0.2)">Browse Fleet</a>
+    </div>
+  </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

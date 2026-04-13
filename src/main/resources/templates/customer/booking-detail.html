@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Booking Detail')}"></head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon"><i class="bi bi-car-front-fill"></i></div>Drive<span style="color:var(--accent)">Ease</span></div>
+    <nav class="sidebar-nav">
+      <a th:href="@{/customer/dashboard}" class="sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a th:href="@{/customer/vehicles}" class="sidebar-link"><i class="bi bi-car-front"></i> Browse Vehicles</a>
+      <a th:href="@{/customer/bookings}" class="sidebar-link active"><i class="bi bi-calendar-check"></i> My Bookings</a>
+      <a th:href="@{/customer/profile}" class="sidebar-link"><i class="bi bi-person"></i> My Profile</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar">U</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" sec:authentication="name">User</div>
+          <div class="sidebar-user-role">Customer</div>
+        </div>
+        <a th:href="@{/auth/logout}" style="color:rgba(255,255,255,0.4);margin-left:auto"><i class="bi bi-box-arrow-right"></i></a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <div>
+        <div class="dashboard-title">Booking Detail</div>
+        <div class="dashboard-subtitle" th:text="${booking.bookingRef}">Ref</div>
+      </div>
+      <a th:href="@{/customer/bookings}" class="btn btn-outline"><i class="bi bi-arrow-left"></i> Back</a>
+    </div>
+
+    <div class="dashboard-content">
+      <div style="display:grid;grid-template-columns:1fr 360px;gap:1.5rem;align-items:start">
+
+        <!-- Left Column: Booking & Vehicle Details -->
+        <div>
+          <div class="card" style="margin-bottom:1rem">
+            <div class="card-header">
+              <span style="font-family:var(--font-head);font-weight:700">Booking Status</span>
+              <span class="badge" th:classappend="${booking.status.name() == 'CONFIRMED' ? 'badge-success' : booking.status.name() == 'PENDING' ? 'badge-warning' : booking.status.name() == 'CANCELLED' || booking.status.name() == 'REJECTED' ? 'badge-danger' : 'badge-info'}" th:text="${booking.status}">Status</span>
+            </div>
+            <div class="card-body">
+              <div class="grid-2">
+                <div>
+                  <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;margin-bottom:4px">Booking Ref</div>
+                  <div style="font-family:monospace;font-weight:600" th:text="${booking.bookingRef}">BK</div>
+                </div>
+                <div>
+                  <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;margin-bottom:4px">Payment</div>
+                  <span class="badge" th:classappend="${booking.paymentStatus.name() == 'PAID' ? 'badge-success' : 'badge-danger'}" th:text="${booking.paymentStatus}">Pay</span>
+                </div>
+                <div>
+                  <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;margin-bottom:4px">Pickup Date</div>
+                  <div th:text="${booking.pickupDate}">Date</div>
+                </div>
+                <div>
+                  <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;margin-bottom:4px">Return Date</div>
+                  <div th:text="${booking.returnDate}">Date</div>
+                </div>
+                <div>
+                  <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;margin-bottom:4px">Pickup Location</div>
+                  <div th:text="${booking.pickupLocation ?: '—'}">Location</div>
+                </div>
+                <div>
+                  <div style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:600;margin-bottom:4px">Drop Location</div>
+                  <div th:text="${booking.dropLocation ?: '—'}">Location</div>
+                </div>
+              </div>
+
+              <div th:if="${booking.adminNotes}" style="margin-top:1rem;padding:12px;background:var(--bg-soft);border-radius:var(--radius-sm)">
+                <div style="font-size:0.78rem;color:var(--text-muted);font-weight:600;margin-bottom:4px">ADMIN NOTE</div>
+                <div style="font-size:0.88rem" th:text="${booking.adminNotes}">Note</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><span style="font-family:var(--font-head);font-weight:700">Vehicle Details</span></div>
+            <div class="card-body" style="display:flex;gap:1rem;align-items:flex-start">
+              <div style="width:80px;height:80px;border-radius:var(--radius);background:var(--bg-soft);display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0">🚗</div>
+              <div>
+                <div style="font-family:var(--font-head);font-size:1.1rem;font-weight:700" th:text="${booking.vehicle.name}">Name</div>
+                <div style="color:var(--text-muted);font-size:0.9rem;margin-top:2px" th:text="${booking.vehicle.make + ' ' + booking.vehicle.model + ' ' + booking.vehicle.year}">Info</div>
+                <div class="vehicle-specs" style="margin-top:8px">
+                  <span class="spec-item" th:if="${booking.vehicle.fuelType}"><i class="bi bi-fuel-pump"></i> <span th:text="${booking.vehicle.fuelType}"></span></span>
+                  <span class="spec-item" th:if="${booking.vehicle.seatCapacity}"><i class="bi bi-people"></i> <span th:text="${booking.vehicle.seatCapacity + ' seats'}"></span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Payment Summary & Cancel -->
+        <div>
+          <div class="card">
+            <div class="card-header"><span style="font-family:var(--font-head);font-weight:700">Payment Summary</span></div>
+            <div class="card-body">
+              <div class="pricing-box">
+                <div class="pricing-row"><span class="label">Duration</span><span class="value" th:text="${booking.totalDays + ' days'}">Days</span></div>
+                <div class="pricing-row"><span class="label">Base Amount</span><span class="value">PKR <span th:text="${#numbers.formatDecimal(booking.baseAmount,1,'COMMA',0,'POINT')}">0</span></span></div>
+                <div class="pricing-row" th:if="${booking.discountAmount != null && booking.discountAmount.compareTo(T(java.math.BigDecimal).ZERO) > 0}">
+                  <span class="label" style="color:var(--green)">Discount</span>
+                  <span class="value" style="color:var(--green)">- PKR <span th:text="${#numbers.formatDecimal(booking.discountAmount,1,'COMMA',0,'POINT')}">0</span></span>
+                </div>
+                <div class="pricing-row"><span class="label">GST (17%)</span><span class="value">PKR <span th:text="${#numbers.formatDecimal(booking.taxAmount,1,'COMMA',0,'POINT')}">0</span></span></div>
+                <div class="pricing-row total"><span class="label">Total</span><span class="value">PKR <span th:text="${#numbers.formatDecimal(booking.totalAmount,1,'COMMA',0,'POINT')}">0</span></span></div>
+              </div>
+              <div style="margin-top:1rem;font-size:0.85rem">
+                <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+                  <span style="color:var(--text-muted)">Payment Method</span>
+                  <span th:text="${booking.paymentMethod}">Method</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cancel Booking Form -->
+            <div class="card-footer" th:if="${booking.status.name() == 'PENDING' || booking.status.name() == 'CONFIRMED'}">
+              <form th:action="@{/customer/bookings/{id}/cancel(id=${booking.id})}" method="post"
+                    onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <div class="form-group" style="margin-bottom:8px">
+                  <input type="text" name="reason" class="form-control" placeholder="Cancellation reason..." required/>
+                </div>
+                <button type="submit" class="btn btn-danger" style="width:100%"><i class="bi bi-x-circle"></i> Cancel Booking</button>
+              </form>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

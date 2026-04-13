@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Vehicle Form')}"></head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-icon"><i class="bi bi-car-front-fill"></i></div>Drive<span style="color:var(--accent)">Ease</span></div>
+    <nav class="sidebar-nav">
+      <a th:href="@{/admin/dashboard}" class="sidebar-link"><i class="bi bi-speedometer2"></i> Dashboard</a>
+      <a th:href="@{/admin/vehicles}" class="sidebar-link active"><i class="bi bi-car-front"></i> Vehicles</a>
+      <a th:href="@{/admin/bookings}" class="sidebar-link"><i class="bi bi-calendar-check"></i> Bookings</a>
+      <a th:href="@{/admin/customers}" class="sidebar-link"><i class="bi bi-people"></i> Customers</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-avatar">A</div>
+        <div class="sidebar-user-info"><div class="sidebar-user-name">Admin</div><div class="sidebar-user-role">Administrator</div></div>
+        <a th:href="@{/auth/logout}" style="color:rgba(255,255,255,0.4);margin-left:auto"><i class="bi bi-box-arrow-right"></i></a>
+      </div>
+    </div>
+  </aside>
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <div>
+        <div class="dashboard-title" th:text="${vehicle.id != null ? 'Edit Vehicle' : 'Add Vehicle'}">Vehicle Form</div>
+        <div class="dashboard-subtitle">Fill in all required fields</div>
+      </div>
+      <a th:href="@{/admin/vehicles}" class="btn btn-outline"><i class="bi bi-arrow-left"></i> Back</a>
+    </div>
+    <div class="dashboard-content">
+      <div class="card" style="max-width:860px">
+        <div class="card-body">
+          <form th:action="${vehicle.id != null ? '/admin/vehicles/edit/' + vehicle.id : '/admin/vehicles/add'}"
+                method="post" th:object="${vehicle}" enctype="multipart/form-data" class="needs-validation">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+            <input type="hidden" th:field="*{id}"/>
+
+            <h3 style="font-family:var(--font-head);font-size:1rem;margin-bottom:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em">Basic Info</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label required">Vehicle Name</label>
+                <input type="text" th:field="*{name}" class="form-control" placeholder="e.g. Toyota Corolla GLi" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label required">Category</label>
+                <select th:field="*{category}" class="form-control form-select" required>
+                  <option value="">Select Category</option>
+                  <option th:each="c : ${categories}" th:value="${c}" th:text="${c.displayName}"></option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label class="form-label required">Make</label>
+                <input type="text" th:field="*{make}" class="form-control" placeholder="Toyota" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label required">Model</label>
+                <input type="text" th:field="*{model}" class="form-control" placeholder="Corolla" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label required">Year</label>
+                <input type="number" th:field="*{year}" class="form-control" min="1990" max="2025" placeholder="2023" required/>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Color</label>
+                <input type="text" th:field="*{color}" class="form-control" placeholder="Pearl White"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">License Plate</label>
+                <input type="text" th:field="*{licensePlate}" class="form-control" placeholder="LHR-1234"/>
+              </div>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0"/>
+            <h3 style="font-family:var(--font-head);font-size:1rem;margin-bottom:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em">Specifications</h3>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label class="form-label">Fuel Type</label>
+                <select th:field="*{fuelType}" class="form-control form-select">
+                  <option value="">Select</option>
+                  <option th:each="f : ${fuelTypes}" th:value="${f}" th:text="${f}"></option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Transmission</label>
+                <select th:field="*{transmission}" class="form-control form-select">
+                  <option value="">Select</option>
+                  <option th:each="t : ${transmissions}" th:value="${t}" th:text="${t}"></option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Seat Capacity</label>
+                <input type="number" th:field="*{seatCapacity}" class="form-control" min="1" max="60" placeholder="5"/>
+              </div>
+            </div>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:1.5rem 0"/>
+            <h3 style="font-family:var(--font-head);font-size:1rem;margin-bottom:1rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em">Pricing (PKR)</h3>
+            <div class="form-row-3">
+              <div class="form-group">
+                <label class="form-label required">Daily Rate</label>
+                <input type="number" th:field="*{dailyRate}" class="form-control" step="0.01" min="0" placeholder="5000" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Weekly Rate</label>
+                <input type="number" th:field="*{weeklyRate}" class="form-control" step="0.01" min="0" placeholder="30000"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Monthly Rate</label>
+                <input type="number" th:field="*{monthlyRate}" class="form-control" step="0.01" min="0" placeholder="100000"/>
+              </div>
+            </div>
+
+            <div th:if="${statuses != null}" class="form-group">
+              <label class="form-label">Status</label>
+              <select th:field="*{status}" class="form-control form-select">
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <textarea th:field="*{description}" class="form-control" rows="3" placeholder="Brief description of the vehicle..."></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Features (comma-separated)</label>
+              <input type="text" th:field="*{features}" class="form-control" placeholder="AC, GPS, Bluetooth, Sunroof"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Location</label>
+              <input type="text" th:field="*{location}" class="form-control" placeholder="Lahore, Punjab"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Vehicle Image</label>
+              <input type="file" name="imageFile" class="form-control" accept="image/*"/>
+              <div class="form-hint">JPEG, PNG or WebP. Max 10MB.</div>
+            </div>
+
+            <div style="display:flex;gap:12px;margin-top:0.5rem">
+              <button type="submit" class="btn btn-accent btn-lg">
+                <i class="bi bi-check-lg"></i> <span th:text="${vehicle.id != null ? 'Update Vehicle' : 'Add Vehicle'}">Save</span>
+              </button>
+              <a th:href="@{/admin/vehicles}" class="btn btn-outline btn-lg">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
